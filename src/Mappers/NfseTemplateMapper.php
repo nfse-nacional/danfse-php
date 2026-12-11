@@ -84,7 +84,11 @@ class NfseTemplateMapper implements TemplateDataMapper
                 ?? '',
         );
         $chave = $this->accessKey($source, $payload, $infNfse);
-        $tipoAmbiente = $this->string($this->first($dps, ['tipoAmbiente', 'tpAmb']) ?? $this->value($source, 'tipo_ambiente', ''));
+        $tipoAmbiente = $this->string(
+            $this->value($source, 'tpAmb')
+                ?? $this->first($dps, ['tipoAmbiente', 'tpAmb'])
+                ?? $this->value($source, 'tipo_ambiente', ''),
+        );
         $opSimpNac = $this->string($this->first($regime, ['opcaoSimplesNacional', 'opSimpNac']) ?? '');
 
         $vLiq = $this->float($this->first($valores, ['valorLiquido', 'vLiq']));
@@ -263,6 +267,20 @@ class NfseTemplateMapper implements TemplateDataMapper
         }
 
         return $parameters;
+    }
+
+    /**
+     * Expressão exigida pela NT SE/CGNFSE nº 008/2026 (item 2) no cabeçalho do
+     * DANFSe quando a NFS-e foi gerada em ambiente de produção restrita
+     * (tpAmb = 2 — Homologação). Em produção o parâmetro fica vazio.
+     *
+     * @param  array<string, mixed>  $dps
+     */
+    private function homologationNotice(mixed $source, array $dps): string
+    {
+        $tpAmb = $this->value($source, 'tpAmb', $dps['tpAmb'] ?? null);
+
+        return (int) $tpAmb === 2 ? 'NFS-e SEM VALIDADE JURÍDICA' : '';
     }
 
     public function rows(mixed $source, array $config): iterable

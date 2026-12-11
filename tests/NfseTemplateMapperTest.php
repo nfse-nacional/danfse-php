@@ -238,3 +238,34 @@ it('allows customization of one template variable', function () {
     expect($mapper->parameters(['infNfse' => ['numeroNfse' => '10']], [])['nNFSe'])
         ->toBe('CUSTOM-10');
 });
+
+it('prints the homologation notice required by NT 008/2026 when tpAmb is 2', function () {
+    $parameters = (new NfseTemplateMapper)->parameters(['tpAmb' => 2], []);
+
+    expect($parameters['homologacao'])->toBe('true')
+        ->and($parameters['tpAmb'])->toBe('Tipo de Ambiente: Homologação');
+});
+
+it('reads tpAmb from the dps when it is not at the payload root', function () {
+    $source = ['infNfse' => ['dps' => ['infDps' => ['tpAmb' => 2]]]];
+
+    $parameters = (new NfseTemplateMapper)->parameters($source, []);
+
+    expect($parameters['homologacao'])->toBe('true')
+        ->and($parameters['tpAmb'])->toBe('Tipo de Ambiente: Homologação');
+});
+
+it('leaves the homologation notice disabled in production', function () {
+    $parameters = (new NfseTemplateMapper)->parameters(['tpAmb' => 1], []);
+
+    expect($parameters['homologacao'])->toBe('false')
+        ->and($parameters['tpAmb'])->toBe('Tipo de Ambiente: Produção');
+});
+
+it('binds the homologation parameter in the bundled template', function () {
+    $template = file_get_contents(__DIR__.'/../src/Templates/nfse-nacional.jrxml');
+
+    expect($template)
+        ->toContain('<parameter name="homologacao"')
+        ->toContain('$P{homologacao}');
+});
