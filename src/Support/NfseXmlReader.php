@@ -41,10 +41,7 @@ final class NfseXmlReader
         $xml = $source;
 
         if (! mb_check_encoding($xml, 'UTF-8')) {
-            $converted = mb_convert_encoding($xml, 'UTF-8', 'ISO-8859-1');
-            if (is_string($converted)) {
-                $xml = $converted;
-            }
+            $xml = mb_convert_encoding($xml, 'UTF-8', 'ISO-8859-1');
         }
 
         $cleaned = iconv('UTF-8', 'UTF-8//IGNORE', $xml);
