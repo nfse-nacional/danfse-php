@@ -187,3 +187,96 @@ it('renders valid PDFs for both v1.00 and v1.01', function (): void {
     $pdf101 = $danfse->render(sampleNfse101());
     expect($pdf101)->toStartWith('%PDF');
 });
+
+it('renders valid PDFs directly from raw NFSe XML strings', function (): void {
+    $xml = <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+  <infNFSe Id="NFS150600822123456780001990000000000043261200000002">
+    <xLocEmi>São Paulo</xLocEmi>
+    <xLocPrestacao>São Paulo</xLocPrestacao>
+    <nNFSe>43</nNFSe>
+    <xLocIncid>São Paulo</xLocIncid>
+    <xNBS>115029000</xNBS>
+    <dhProc>2026-12-08T10:00:00-03:00</dhProc>
+    <emit>
+      <CNPJ>12345678000199</CNPJ>
+      <xNome>EMPRESA PRESTADORA</xNome>
+      <enderNac>
+        <xLgr>Av Principal</xLgr>
+        <nro>100</nro>
+        <xBairro>Centro</xBairro>
+        <cMun>3550308</cMun>
+        <UF>SP</UF>
+        <CEP>01000000</CEP>
+      </enderNac>
+    </emit>
+    <valores>
+      <vBC>1500.00</vBC>
+      <pAliqAplic>5.00</pAliqAplic>
+      <vISSQN>75.00</vISSQN>
+      <vLiq>1450.00</vLiq>
+    </valores>
+    <IBSCBS>
+      <xLocalidadeIncid>São Paulo</xLocalidadeIncid>
+      <valores><vBC>1500.00</vBC></valores>
+      <totCIBS>
+        <vTotNF>1650.00</vTotNF>
+        <gIBS><vIBSTot>90.00</vIBSTot></gIBS>
+        <gCBS><vCBS>60.00</vCBS></gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS versao="1.01">
+      <infDPS Id="DPS3550308212345678000199009000000000000101">
+        <dhEmi>2026-12-08T10:00:00-03:00</dhEmi>
+        <serie>900</serie>
+        <nDPS>101</nDPS>
+        <dCompet>2026-12-08</dCompet>
+        <cLocEmi>3550308</cLocEmi>
+        <toma>
+          <CPF>12345678901</CPF>
+          <xNome>CLIENTE TESTE</xNome>
+        </toma>
+        <serv>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <xDescServ>Consultoria</xDescServ>
+          </cServ>
+          <infoCompl>
+            <xPed>PED-2026-001</xPed>
+          </infoCompl>
+        </serv>
+        <valores>
+          <vServPrest><vServ>1500.00</vServ></vServPrest>
+          <vAjusteBC><vAjusteBCISSQN>100.00</vAjusteBCISSQN></vAjusteBC>
+          <trib>
+            <tribMun><tribISSQN>1</tribISSQN><cPaisResult>1058</cPaisResult><tpRetISSQN>1</tpRetISSQN></tribMun>
+            <tribFed><vRetCP>50.00</vRetCP></tribFed>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <valores><trib><CST>000</CST><cClassTrib>000001</cClassTrib></trib></valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>
+XML;
+
+    $danfse = new Danfse;
+
+    expect($danfse->resolveVersion($xml))->toBe(NfseVersionResolver::VERSION_1_01);
+    expect($danfse->templatePath($xml))->toEndWith('/Templates/v1.01/nfse-nacional.jrxml');
+
+    $params = (new NfseV101TemplateMapper)->parameters($xml, []);
+    expect($params['cdChave'])->toBe('150600822123456780001990000000000043261200000002');
+    expect($params['nNFSe'])->toBe('43');
+    expect($params['municipioEmissao'])->toBe('Município: São Paulo / SP');
+    expect($params['vCalcDR'])->toBe('100,00');
+    expect($params['vRetCP'])->toBe('50,00');
+    expect($params['xPed'])->toBe('PED-2026-001');
+    expect($params['ibscbsCST'])->toBe('000');
+    expect($params['ibscbsVTotNF'])->toBe('1.650,00');
+
+    expect($danfse->render($xml))->toStartWith('%PDF');
+});

@@ -1,25 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Danfse\Danfse;
 
 use Danfse\Danfse\Commands\DanfseCommand;
-use Spatie\LaravelPackageTools\Package;
-use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
-class DanfseServiceProvider extends PackageServiceProvider
+class DanfseServiceProvider extends ServiceProvider
 {
-    public function configurePackage(Package $package): void
+    public function register(): void
     {
-        /*
-         * This class is a Package Service Provider
-         *
-         * More info: https://github.com/spatie/laravel-package-tools
-         */
-        $package
-            ->name('danfse-php')
-            ->hasConfigFile()
-            ->hasViews()
-            ->hasMigration('create_danfse_php_table')
-            ->hasCommand(DanfseCommand::class);
+        $this->mergeConfigFrom(__DIR__.'/../config/danfse-php.php', 'danfse-php');
+    }
+
+    public function boot(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/../config/danfse-php.php' => $this->app->configPath('danfse-php.php'),
+            ], 'danfse-php-config');
+
+            $this->commands([
+                DanfseCommand::class,
+            ]);
+        }
     }
 }

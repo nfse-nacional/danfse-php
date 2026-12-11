@@ -7,6 +7,7 @@ namespace Danfse\Danfse\Mappers;
 use A2Insights\JxrmlTemplateEngine\Contracts\TemplateDataMapper;
 use ArrayAccess;
 use BackedEnum;
+use Danfse\Danfse\Support\NfseXmlReader;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Throwable;
@@ -19,6 +20,7 @@ class NfseTemplateMapper implements TemplateDataMapper
      */
     public function parameters(mixed $source, array $config): array
     {
+        $source = NfseXmlReader::normalize($source);
         $payload = $this->array($this->value($source, 'payload_nfse', $source));
         $infNfse = $this->array($this->first($payload, ['infNfse', 'infNFSe']) ?? $payload);
         $dpsRoot = $this->array($this->first($infNfse, ['dps', 'DPS']) ?? []);

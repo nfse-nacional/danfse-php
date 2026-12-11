@@ -20,7 +20,22 @@ composer require nfse-nacional/danfse-php
 
 ## Uso
 
-O método `render()` recebe um array ou objeto com os dados da NFS-e e retorna o conteúdo binário do PDF:
+O método `render()` recebe um array, objeto (`NfseData`), `SimpleXMLElement` ou diretamente a string XML da NFS-e e retorna o conteúdo binário do PDF:
+
+```php
+<?php
+
+use Danfse\Danfse\Danfse;
+
+require 'vendor/autoload.php';
+
+$xml = file_get_contents('nfse.xml');
+$pdf = (new Danfse)->render($xml);
+
+file_put_contents('danfse.pdf', $pdf);
+```
+
+Também é possível passar um array com a estrutura do payload nacional:
 
 ```php
 <?php
@@ -182,10 +197,53 @@ minúsculas para evitar diferenças entre ambientes.
 
 ## Estrutura dos dados
 
-O argumento principal de `render()` é o próprio payload nacional, com
-`infNfse` na raiz, ou diretamente o `NfseData` retornado pelo
-`nfse-nacional/nfse-php`. Não é necessário criar um nível adicional como
-`payload_nfse` nem duplicar dados do XML em campos auxiliares.
+O argumento principal de `render()` pode ser:
+
+- Uma **string XML** da NFS-e Nacional (ou `SimpleXMLElement`), parseada automaticamente pelo [`NfseXmlReader`](src/Support/NfseXmlReader.php)
+- O DTO `NfseData` retornado pelo `nfse-nacional/nfse-php`
+- Um array ou objeto com `infNfse` / `infNFSe` na raiz
+
+Não é necessário criar um nível adicional como `payload_nfse` nem converter o XML manualmente para array.
+
+## Versões do XML e Templates
+
+O pacote identifica automaticamente a versão do leiaute XML e o pacote de schema correspondente (alinhado ao `nfse-nacional/nfse-php`), selecionando o template e o mapper adequados:
+
+| Versão XML | Schemas | Template | Mapper |
+| --- | --- | --- | --- |
+| `1.00` | `20260209` | `src/Templates/nfse-nacional.jrxml` | `NfseV100TemplateMapper` |
+| `1.01` | `20261020`, `20261124` | `src/Templates/v1.01/nfse-nacional.jrxml` | `NfseV101TemplateMapper` |
+
+A detecção usa os atributos `versao` / `schema` do payload ou infere pela estrutura (ex.: `vAjusteBC`, `IBSCBS`, `indDest`, `xPed`, `nFatura`/`nDUIMP`). Caso queira forçar uma versão ou schema específico:
+
+```php
+$danfse = new Danfse;
+
+$pdf = $danfse->render($xml, version: '1.01');
+// ou por código de schema:
+$pdf = $danfse->render($xml, version: '20261124');
+```
+
+Também é possível consultar a versão detectada e o caminho do template resolvido:
+
+```php
+$versao = $danfse->resolveVersion($xml);       // '1.00' ou '1.01'
+$schema = $danfse->resolveSchemaVersion($xml); // '20260209', '20261020' ou '20261124'
+$caminho = $danfse->templatePath($xml);
+```
+
+No Laravel, templates customizados por versão/schema podem ser configurados em `config/danfse-php.php`:
+
+```php
+return [
+    'default_version' => '1.00',
+    'templates' => [
+        '1.00' => resource_path('templates/danfse-v100.jrxml'),
+        '1.01' => resource_path('templates/danfse-v101.jrxml'),
+        '20261124' => resource_path('templates/danfse-20261124.jrxml'),
+    ],
+];
+```
 
 O mapeador obtém do payload, entre outros dados:
 

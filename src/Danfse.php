@@ -11,6 +11,7 @@ use Danfse\Danfse\Mappers\NfseTemplateMapper;
 use Danfse\Danfse\Mappers\NfseV100TemplateMapper;
 use Danfse\Danfse\Mappers\NfseV101TemplateMapper;
 use Danfse\Danfse\Support\NfseVersionResolver;
+use Danfse\Danfse\Support\NfseXmlReader;
 use JasperPHP\core\TJasper;
 use ReflectionClass;
 use Throwable;
@@ -53,8 +54,9 @@ final class Danfse
         ?string $template = null,
         ?string $version = null,
     ): string {
-        $xmlVersion = $this->resolveVersion($nfse, $parameters, $version);
-        $resolvedTemplate = $template ?? $this->template ?? $this->resolveTemplatePath($nfse, $parameters, $version);
+        $normalizedNfse = NfseXmlReader::normalize($nfse);
+        $xmlVersion = $this->resolveVersion($normalizedNfse, $parameters, $version);
+        $resolvedTemplate = $template ?? $this->template ?? $this->resolveTemplatePath($normalizedNfse, $parameters, $version);
         $resolvedMapper = $mapper ?? ($this->hasCustomMapper ? $this->mapper : $this->resolveMapper($xmlVersion));
 
         $previousHandler = null;
@@ -76,7 +78,7 @@ final class Danfse
         try {
             return $this->engine->render(
                 template: $resolvedTemplate,
-                source: $nfse,
+                source: $normalizedNfse,
                 mapper: $resolvedMapper,
                 parameters: $parameters,
             );

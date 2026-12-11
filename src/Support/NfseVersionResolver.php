@@ -24,6 +24,7 @@ final class NfseVersionResolver
      */
     public function resolveXmlVersion(mixed $source, array $parameters = [], ?string $explicitVersion = null): string
     {
+        $source = NfseXmlReader::normalize($source);
         $candidate = $explicitVersion
             ?? $this->string($parameters['versao'] ?? $parameters['version'] ?? $parameters['schema'] ?? '');
 
@@ -48,6 +49,7 @@ final class NfseVersionResolver
      */
     public function resolveSchemaVersion(mixed $source, array $parameters = [], ?string $explicitVersion = null): string
     {
+        $source = NfseXmlReader::normalize($source);
         $candidate = $explicitVersion
             ?? $this->string($parameters['schema'] ?? $parameters['versaoSchema'] ?? '');
 
