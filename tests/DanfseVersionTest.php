@@ -6,129 +6,137 @@ use Danfse\Danfse\Danfse;
 use Danfse\Danfse\Mappers\NfseV100TemplateMapper;
 use Danfse\Danfse\Mappers\NfseV101TemplateMapper;
 use Danfse\Danfse\Support\NfseVersionResolver;
-use Nfse\Dto\Nfse\NfseData;
 
-function sampleNfse100(): NfseData
+function sampleNfse100(): object
 {
-    return new NfseData([
+    return (object) [
         'versao' => '1.00',
-        'infNFSe' => [
-            '@attributes' => ['Id' => 'NFS150600822123456780001990000000000042260700000001'],
-            'nNFSe' => '42',
-            'xLocEmi' => 'São Paulo',
-            'xLocPrestacao' => 'São Paulo',
-            'xLocIncid' => 'São Paulo',
-            'dhProc' => '2026-07-26T14:35:00-03:00',
-            'emit' => [
-                'CNPJ' => '12345678000199',
-                'xNome' => 'EMPRESA PRESTADORA',
-                'enderNac' => [
-                    'xLgr' => 'Av Principal',
-                    'nro' => '100',
-                    'xBairro' => 'Centro',
-                    'UF' => 'SP',
-                    'CEP' => '01000000',
-                    'cMun' => '3550308',
+        'infNfse' => (object) [
+            'id' => 'NFS150600822123456780001990000000000042260700000001',
+            'numeroNfse' => '42',
+            'localEmissao' => 'São Paulo',
+            'localPrestacao' => 'São Paulo',
+            'nomeLocalIncidencia' => 'São Paulo',
+            'dataProcessamento' => '2026-07-26T14:35:00-03:00',
+            'emitente' => (object) [
+                'cnpj' => '12345678000199',
+                'nome' => 'EMPRESA PRESTADORA',
+                'endereco' => (object) [
+                    'logradouro' => 'Av Principal',
+                    'numero' => '100',
+                    'bairro' => 'Centro',
+                    'uf' => 'SP',
+                    'cep' => '01000000',
+                    'codigoMunicipio' => '3550308',
                 ],
             ],
-            'valores' => [
-                'vBC' => 1500,
-                'pAliqAplic' => 5,
-                'vISSQN' => 75,
-                'vLiq' => 1500,
+            'valores' => (object) [
+                'baseCalculo' => 1500.0,
+                'aliquotaAplicada' => 5.0,
+                'valorIssqn' => 75.0,
+                'valorLiquido' => 1500.0,
             ],
-            'DPS' => [
+            'dps' => (object) [
                 'versao' => '1.00',
-                'infDPS' => [
-                    'nDPS' => '100',
+                'infDps' => (object) [
+                    'numeroDps' => '100',
                     'serie' => '900',
-                    'dCompet' => '2026-07-01',
-                    'dhEmi' => '2026-07-26T14:30:00-03:00',
-                    'cLocEmi' => '3550308',
-                    'valores' => [
-                        'vServPrest' => ['vServ' => 1500],
-                        'vDedRed' => ['vDR' => 120],
-                        'trib' => [
-                            'tribMun' => ['tribISSQN' => 1, 'tpRetISSQN' => 1],
+                    'dataCompetencia' => '2026-07-01',
+                    'dataEmissao' => '2026-07-26T14:30:00-03:00',
+                    'codigoLocalEmissao' => '3550308',
+                    'valores' => (object) [
+                        'valorServicoPrestado' => (object) ['valorServico' => 1500.0],
+                        'deducaoReducao' => (object) ['valorDeducaoReducao' => 120.0],
+                        'tributacao' => (object) [
+                            'tributacaoIssqn' => 1,
+                            'tipoRetencaoIssqn' => 1,
                         ],
                     ],
                 ],
             ],
         ],
-    ]);
+    ];
 }
 
-function sampleNfse101(): NfseData
+function sampleNfse101(): object
 {
-    return new NfseData([
+    return (object) [
         'versao' => '1.01',
-        'infNFSe' => [
-            '@attributes' => ['Id' => 'NFS150600822123456780001990000000000043261200000002'],
-            'nNFSe' => '43',
-            'xLocEmi' => 'São Paulo',
-            'xLocPrestacao' => 'São Paulo',
-            'xLocIncid' => 'São Paulo',
-            'xNBS' => '115029000',
-            'dhProc' => '2026-12-08T10:00:00-03:00',
-            'emit' => [
-                'CNPJ' => '12345678000199',
-                'xNome' => 'EMPRESA PRESTADORA',
-                'enderNac' => [
-                    'xLgr' => 'Av Principal',
-                    'nro' => '100',
-                    'xBairro' => 'Centro',
-                    'UF' => 'SP',
-                    'CEP' => '01000000',
-                    'cMun' => '3550308',
+        'infNfse' => (object) [
+            'id' => 'NFS150600822123456780001990000000000043261200000002',
+            'numeroNfse' => '43',
+            'localEmissao' => 'São Paulo',
+            'localPrestacao' => 'São Paulo',
+            'nomeLocalIncidencia' => 'São Paulo',
+            'descricaoNbs' => '115029000',
+            'dataProcessamento' => '2026-12-08T10:00:00-03:00',
+            'emitente' => (object) [
+                'cnpj' => '12345678000199',
+                'nome' => 'EMPRESA PRESTADORA',
+                'endereco' => (object) [
+                    'logradouro' => 'Av Principal',
+                    'numero' => '100',
+                    'bairro' => 'Centro',
+                    'uf' => 'SP',
+                    'cep' => '01000000',
+                    'codigoMunicipio' => '3550308',
                 ],
             ],
-            'valores' => [
-                'vBC' => 1500,
-                'pAliqAplic' => 5,
-                'vISSQN' => 75,
-                'vLiq' => 1450,
+            'valores' => (object) [
+                'baseCalculo' => 1500.0,
+                'aliquotaAplicada' => 5.0,
+                'valorIssqn' => 75.0,
+                'valorLiquido' => 1450.0,
             ],
-            'IBSCBS' => [
-                'xLocalidadeIncid' => 'São Paulo',
-                'valores' => ['vBC' => 1500],
-                'totCIBS' => [
-                    'vTotNF' => 1650,
-                    'gIBS' => ['vIBSTot' => 90],
-                    'gCBS' => ['vCBS' => 60],
-                ],
+            'ibscbs' => (object) [
+                'nomeLocalidadeIncidencia' => 'São Paulo',
+                'baseCalculo' => 1500.0,
+                'valorTotalNota' => 1650.0,
+                'valorTotalIbs' => 90.0,
+                'valorCbs' => 60.0,
             ],
-            'DPS' => [
+            'dps' => (object) [
                 'versao' => '1.01',
-                'infDPS' => [
-                    'nDPS' => '101',
+                'infDps' => (object) [
+                    'numeroDps' => '101',
                     'serie' => '900',
-                    'dCompet' => '2026-12-08',
-                    'dhEmi' => '2026-12-08T10:00:00-03:00',
-                    'cLocEmi' => '3550308',
-                    'indDest' => 0,
-                    'serv' => [
-                        'cServ' => ['cTribNac' => '010101', 'xDescServ' => 'Consultoria'],
-                        'infoCompl' => ['xPed' => 'PED-2026-001', 'xInfComp' => 'Observação teste'],
-                    ],
-                    'valores' => [
-                        'vServPrest' => ['vServ' => 1500],
-                        'vAjusteBC' => ['vAjusteBCISSQN' => 100],
-                        'trib' => [
-                            'tribMun' => ['tribISSQN' => 1, 'cPaisResult' => '1058', 'tpRetISSQN' => 1],
-                            'tribFed' => ['vRetCP' => 50, 'vRetIRRF' => 22.5, 'vRetCSLL' => 45],
+                    'dataCompetencia' => '2026-12-08',
+                    'dataEmissao' => '2026-12-08T10:00:00-03:00',
+                    'codigoLocalEmissao' => '3550308',
+                    'indicadorDestinatario' => 0,
+                    'servico' => (object) [
+                        'codigoServico' => (object) [
+                            'codigoTributacaoNacional' => '010101',
+                            'descricaoServico' => 'Consultoria',
+                        ],
+                        'informacaoComplemento' => (object) [
+                            'numeroPedido' => 'PED-2026-001',
+                            'informacoesComplementares' => 'Observação teste',
                         ],
                     ],
-                    'IBSCBS' => [
-                        'CST' => '000',
-                        'cClassTrib' => '000001',
+                    'valores' => (object) [
+                        'valorServicoPrestado' => (object) ['valorServico' => 1500.0],
+                        'ajusteBaseCalculo' => (object) ['valorAjusteBaseCalculoIssqn' => 100.0],
+                        'tributacao' => (object) [
+                            'tributacaoIssqn' => 1,
+                            'codigoPaisResultado' => '1058',
+                            'tipoRetencaoIssqn' => 1,
+                            'valorRetidoCp' => 50.0,
+                            'valorRetidoIrrf' => 22.5,
+                            'valorRetidoCsll' => 45.0,
+                        ],
+                    ],
+                    'ibscbs' => (object) [
+                        'cst' => '000',
+                        'codigoClassificacaoTributaria' => '000001',
                     ],
                 ],
             ],
         ],
-    ]);
+    ];
 }
 
-it('resolves xml and schema versions from NfseData and arrays', function (): void {
+it('resolves xml and schema versions from nfse objects and arrays', function (): void {
     $danfse = new Danfse;
 
     $nfse100 = sampleNfse100();
@@ -157,7 +165,7 @@ it('resolves xml and schema versions from NfseData and arrays', function (): voi
     expect($danfse->resolveSchemaVersion($inferred101))->toBe(NfseVersionResolver::SCHEMA_20261020);
 });
 
-it('maps v1.00 and v1.01 nfse-php DTO fields accurately', function (): void {
+it('maps v1.00 and v1.01 nfse fields accurately', function (): void {
     $v100Mapper = new NfseV100TemplateMapper;
     $params100 = $v100Mapper->parameters(sampleNfse100(), []);
     expect($params100['vCalcDR'])->toBe('120,00');
