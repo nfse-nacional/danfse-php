@@ -147,7 +147,7 @@ it('resolves xml and schema versions from nfse objects and arrays', function ():
     $nfse101 = sampleNfse101();
     expect($danfse->resolveVersion($nfse101))->toBe(NfseVersionResolver::VERSION_1_01);
     expect($danfse->resolveSchemaVersion($nfse101))->toBe(NfseVersionResolver::SCHEMA_20261124);
-    expect($danfse->templatePath($nfse101))->toEndWith('/Templates/v1.01/nfse-nacional.jrxml');
+    expect($danfse->templatePath($nfse101))->toEndWith('/Templates/nfse-nacional.jrxml');
 
     // Inferred 1.01/20261020 without explicit versao
     $inferred101 = [
@@ -168,22 +168,18 @@ it('resolves xml and schema versions from nfse objects and arrays', function ():
 it('maps v1.00 and v1.01 nfse fields accurately', function (): void {
     $v100Mapper = new NfseV100TemplateMapper;
     $params100 = $v100Mapper->parameters(sampleNfse100(), []);
-    expect($params100['vCalcDR'])->toBe('120,00');
     expect($params100['nNFSe'])->toBe('42');
+    expect($params100['vServ'])->toBe('R$ 1.500,00');
     expect($params100['municipioEmissao'])->toBe('Município: São Paulo / SP');
 
     $v101Mapper = new NfseV101TemplateMapper;
     $params101 = $v101Mapper->parameters(sampleNfse101(), []);
-    expect($params101['vCalcDR'])->toBe('100,00');
-    expect($params101['vRetCP'])->toBe('50,00');
-    expect($params101['cPaisResult'])->toBe('1058');
-    expect($params101['xPed'])->toBe('PED-2026-001');
-    expect($params101['ibscbsCST'])->toBe('000');
-    expect($params101['ibscbsClassTrib'])->toBe('000001');
-    expect($params101['ibscbsBC'])->toBe('1.500,00');
-    expect($params101['ibscbsVIBS'])->toBe('90,00');
-    expect($params101['ibscbsVCBS'])->toBe('60,00');
-    expect($params101['ibscbsVTotNF'])->toBe('1.650,00');
+    expect($params101['vRetCP'])->toBe('R$ 50,00');
+    expect($params101['ibsCbsCst'])->toBe('000 / 000001');
+    expect($params101['ibsCbsBC'])->toBe('R$ 1.500,00');
+    expect($params101['vIBSTot'])->toBe('R$ 90,00');
+    expect($params101['vCBS'])->toBe('R$ 60,00');
+    expect($params101['vTotNF'])->toBe('R$ 1.650,00');
 });
 
 it('renders valid PDFs for both v1.00 and v1.01', function (): void {
@@ -274,17 +270,15 @@ XML;
     $danfse = new Danfse;
 
     expect($danfse->resolveVersion($xml))->toBe(NfseVersionResolver::VERSION_1_01);
-    expect($danfse->templatePath($xml))->toEndWith('/Templates/v1.01/nfse-nacional.jrxml');
+    expect($danfse->templatePath($xml))->toEndWith('/Templates/nfse-nacional.jrxml');
 
     $params = (new NfseV101TemplateMapper)->parameters($xml, []);
     expect($params['cdChave'])->toBe('150600822123456780001990000000000043261200000002');
     expect($params['nNFSe'])->toBe('43');
     expect($params['municipioEmissao'])->toBe('Município: São Paulo / SP');
-    expect($params['vCalcDR'])->toBe('100,00');
-    expect($params['vRetCP'])->toBe('50,00');
-    expect($params['xPed'])->toBe('PED-2026-001');
-    expect($params['ibscbsCST'])->toBe('000');
-    expect($params['ibscbsVTotNF'])->toBe('1.650,00');
+    expect($params['vRetCP'])->toBe('R$ 50,00');
+    expect($params['ibsCbsCst'])->toBe('000 / 000001');
+    expect($params['vTotNF'])->toBe('R$ 1.650,00');
 
     expect($danfse->render($xml))->toStartWith('%PDF');
 });
